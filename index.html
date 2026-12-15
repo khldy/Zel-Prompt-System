@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ظل · نظام البرومبت</title>
+<meta name="claude:search" content="An Arabic, right-to-left prompt builder for the Zill visual identity. A designer picks a colour family, light or dark mode, text-to-image or image-to-image, and the output format, and the page writes the English colour prompt with placeholders for the visual concept, ready to copy into Magnific Spaces nodes or as one full prompt for Gemini.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap">
+<style>
+/* VOICE: calm studio tool, precise. IDEA: a colour swatch book that writes its own recipe.
+   PICTURE: the builder itself; the chosen family paints the active states.
+   COLOUR/TYPE: paper white + ink, accent = chosen family's dark; Al Jazeera New, IBM Plex Mono for prompts.
+   LAYOUT: choices column + live prompt column, stacked under 900px. */
+:root,:root[data-zt=light]{color-scheme:light;--bg:#F4F3EF;--card:#FFFFFF;--ink:#1A1A1A;--mute:#66635C;--line:#DEDBD3;--soft:#F1EFEA;--ph:#FFE6A6;--acc:#4A3213;--accInk:#FFFFFF}
+:root[data-zt=dark]{color-scheme:dark;--bg:#141414;--card:#1E1E1E;--ink:#F1EFEA;--mute:#A9A59C;--line:#33322F;--soft:#262523;--ph:#5A4618}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px max(4vw,16px);background:var(--card);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:14px}
+.brand svg{height:34px;width:auto;fill:var(--ink)}
+.brand b{font-size:18px;font-weight:700}
+.brand span{color:var(--mute);font-size:14px}
+.top small{color:var(--mute);font-size:13px}
+.theme{display:flex;align-items:center;gap:8px;min-height:40px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--soft);cursor:pointer;font-size:14px}
+.theme svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+</style>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 414.29 256.98" role="img" aria-label="ظل"><path d="M414.29,140.75l-40.25-49.04h-143.75l-8.03,10.59V29.39c-1.86-.91-2.15-1.05-4.01-1.96l-27.05,21.07v92.25h-34l9.84-10.42V1.96c-1.86-.91-2.15-1.05-4.01-1.96l-27.05,21.07v119.68H0v51.42h84.54c6.65,0,13.24,1.23,19.44,3.61l4.85,1.87,27.14-39.63v34.14h235.76c6.65,0,13.24,1.23,19.44,3.61l4.85,1.87,18.27-56.9ZM210.67,140.75l11.59-10.42v-7.56h140.56l15.47,17.98h-167.61Z"/><rect x="218.9" y="226.13" width="146.32" height="11.18" transform="translate(-51.91 87.92) rotate(-15.74)"/><rect x="257.58" y="22.22" width="41.8" height="41.8" transform="translate(112.06 -184.29) rotate(45)"/></svg>
+    <div><b>نظام البرومبت</b><br><span>ألوان الأقسام لتوليد الفيجوالز</span></div>
+  </div>
+  <div style="display:flex;align-items:center;gap:14px"><small>اختر، املأ، انسخ.</small><button class="theme" id="theme" aria-label="تبديل الوضع"></button></div>
+</header>
+
+<style>
+.wrap{max-width:1320px;margin:0 auto;padding:28px max(4vw,16px) 56px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.col{display:flex;flex-direction:column;gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+.step{font-size:13px;color:var(--mute);margin-bottom:4px}
+.card h2{margin:0 0 14px;font-size:20px;line-height:1.3;font-weight:700}
+.fams{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+@media(max-width:560px){.fams{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fam{text-align:right;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;min-height:44px}
+.fam[aria-pressed=true]{border:2px solid var(--acc);padding:9px}
+.sw{display:flex;gap:2px;margin-bottom:8px}.sw i{flex:1;height:26px}.sw i:first-child{border-radius:0 5px 5px 0}.sw i:last-child{border-radius:5px 0 0 5px}
+.fam b{display:block;font-size:14px}.fam small{color:var(--mute);font-size:12px}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{flex:1;min-height:44px;border:0;background:transparent;cursor:pointer;padding:8px 10px;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--accInk)}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:560px){.fields{grid-template-columns:minmax(0,1fr)}}
+.fields label{display:flex;flex-direction:column;gap:6px;font-size:14px}
+.fields input,.fields select{font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);min-height:44px}
+.fields input{direction:ltr;text-align:left}
+.fields input:focus,.fields select:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.preset{display:flex;flex-direction:column;gap:6px;font-size:14px;margin:0 0 18px;padding:14px;border-radius:10px;background:var(--soft)}
+.preset select{font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);min-height:44px}
+.how{display:flex;flex-direction:column;gap:12px;font-size:15px}
+.how div{display:flex;gap:12px}.how span{flex:0 0 30px;height:30px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center;font-weight:700}
+.reset{align-self:flex-start;border:1px solid var(--line);background:transparent;border-radius:8px;padding:8px 14px;cursor:pointer;margin-top:14px;font-size:14px}
+</style>
+<main class="wrap">
+  <section class="col" aria-label="الاختيارات">
+    <div class="card">
+      <div class="step">١ · العائلة</div>
+      <h2>قسم المنشور</h2>
+      <div class="fams" id="fams"></div>
+    </div>
+    <div class="pair">
+      <div class="card"><div class="step">٢ · الوضع</div><div class="seg" id="mode"><button data-v="light">فاتح · Light</button><button data-v="dark">داكن · Dark</button></div></div>
+      <div class="card"><div class="step">٣ · الطريقة</div><div class="seg" id="method"><button data-v="t2i">من الصفر</button><button data-v="i2i">صورة لصورة</button></div></div>
+    </div>
+    <div class="card" id="concept">
+      <div class="step">٤ · الفكرة</div>
+      <h2>خانات الكونسبت</h2>
+      <label class="preset">ابدأ من مثال جاهز من نصوص ظل<select id="preset"><option value="">اختر مثالًا…</option></select></label>
+      <div class="fields">
+        <label>العنصر الرئيسي<input id="object" placeholder="an old brass key"></label>
+        <label>مكانه في الكادر<select id="pos"><option value="in the lower third">الثلث السفلي</option><option value="in the center">المنتصف</option><option value="off-center to the right">يمين المنتصف</option><option value="off-center to the left">يسار المنتصف</option></select></label>
+        <label>السطح<input id="surface" placeholder="a plaster tabletop"></label>
+        <label>الخامات الطبيعية<input id="materials" placeholder="the brass key stays warm brass"></label>
+        <label>الجزء بلون «ضوء»<input id="part" placeholder="a woven fabric key tag"></label>
+        <label>الإضاءة<input id="light" placeholder="a low afternoon window light from the right"></label>
+        <label>الظل<select id="shadow"><option value="long soft">طويل وناعم</option><option value="long sharp">طويل وحاد</option><option value="short soft">قصير وناعم</option></select></label>
+        <label style="grid-column:1/-1">ظل يحكي الحكاية · اختياري<input id="story" placeholder="the cast shadow of a young woman falls across the wall"></label>
+        <label>المقاس<select id="ratio"><option value="vertical 4:5">4:5 · بوست</option><option value="square 1:1">1:1 · مربع</option><option value="vertical 9:16">9:16 · ستوري وريل</option><option value="horizontal 4:3">4:3 · أفقي</option><option value="horizontal 3:2">3:2 · أفقي</option><option value="horizontal 16:9">16:9 · أفقي</option><option value="horizontal 2:1">2:1 · بانوراما</option></select></label>
+      </div>
+      <button class="reset" id="clear">تفريغ الخانات</button>
+    </div>
+    <div class="card" id="howto" hidden>
+      <div class="step">٤ · طريقة الاستخدام</div>
+      <h2>الصورة بتتحط في أداة التوليد</h2>
+      <div class="how">
+        <div><span>S</span><p style="margin:0"><b>Magnific Spaces:</b> الصورة الأصلية في الـ Reference بتاع الـ generator، وكل جزء من البرومبت في Prompt node لوحده ومتوصّل بيه.</p></div>
+        <div><span>G</span><p style="margin:0"><b>نص كامل (Gemini وغيره):</b> ارفع الصورة في الشات، والصق النص الكامل معاها في نفس الرسالة.</p></div>
+      </div>
+    </div>
+  </section>
+
+<style>
+.out-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
+.out-head h2{margin:0}
+.note{font-size:14px;color:var(--mute);margin:0 0 4px}
+.part{border-top:1px solid var(--line);padding-top:16px;margin-top:16px}
+.part-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.part-h b{font-size:15px}.part-h small{color:var(--mute);font-size:13px;font-weight:400}
+.txt{direction:ltr;text-align:left;font-size:13.5px;line-height:1.8;background:var(--soft);border-radius:8px;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.txt mark{background:var(--ph);color:inherit;padding:1px 5px;border-radius:4px}
+.copy{border:0;background:var(--acc);color:var(--accInk);border-radius:8px;padding:9px 16px;min-height:40px;cursor:pointer;font-size:14px;white-space:nowrap}
+.copy.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.pal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+@media(max-width:560px){.pal{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.chip{border:1px solid var(--line);border-radius:10px;padding:8px;background:transparent;cursor:pointer;text-align:right}
+.chip i{display:block;height:44px;border-radius:6px;margin-bottom:6px}
+.chip b{display:block;font-size:13px}.chip span{font-size:12px;color:var(--mute)}
+.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;font-size:15px}
+@media(max-width:560px){.checks{grid-template-columns:minmax(0,1fr)}}
+.checks label{display:flex;gap:8px;align-items:flex-start}.checks input{width:18px;height:18px;margin-top:4px;accent-color:var(--acc)}
+.refs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.refs span{color:var(--mute);font-size:13px}.refs span a{color:var(--mute)}
+.refimg{display:block;width:100%;padding:0;border:0;background:none;cursor:copy;border-radius:8px;margin-bottom:4px}
+.refs img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:8px;display:block;transition:transform .15s}.refimg:hover img{transform:scale(1.02)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+  <section class="col" aria-label="البرومبت">
+    <div class="card">
+      <div class="out-head">
+        <div><div class="step">البرومبت الجاهز</div><h2 id="title"></h2></div>
+        <div class="seg" id="format" style="min-width:250px"><button data-v="spaces">Spaces · أجزاء</button><button data-v="full">نص كامل · Gemini</button></div>
+      </div>
+      <p class="note" id="fnote"></p>
+      <div id="parts"></div>
+    </div>
+    <div class="card" id="refs">
+      <div class="step" id="refstep">مراجع الأسلوب · من الصفر</div>
+      <h2 style="margin:0 0 6px;font-size:20px">ارفق اتنين منهم مع كل توليد</h2>
+      <p class="note" style="margin-bottom:14px">المراجع بتتغير مع العيلة والوضع اللي اخترتهم. بتحدد الأسلوب والإضاءة ومعالجة الألوان، مش الموضوع ولا التكوين.<br><b>Spaces:</b> ارفعها على Magnific ووصّلها بالـ Reference بتاع الـ generator. <b>Gemini:</b> اضغط على الصورة تتنسخ، والصقها في الشات مع البرومبت.</p>
+      <div class="refs" id="refgrid"></div>
+    </div>
+    <div class="card">
+      <div class="step">ألوان العائلة · اضغط على اللون لنسخ الـ HEX</div>
+      <div class="pal" id="pal"></div>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const FAM=[
+ {k:'damir',ar:'ضمير مستتر',en:'Damir',mood:'intimate, warm, confessional, tender',t:[['#EAEDCB','pale pistachio-cream'],['#B2C680','soft pistachio'],['#7A9E35','leaf green'],['#2B3D1B','deep olive']]},
+ {k:'shams',ar:'تحت الشمس',en:'Shams',mood:'witnessing, hot, dusty, exposed',t:[['#F5E6C2','pale sand'],['#DCB476','sand'],['#C4822A','ochre'],['#4A3213','burnt umber']]},
+ {k:'tayaran',ar:'وضع الطيران',en:'Tayaran',mood:'still, nocturnal, solitary, contemplative',t:[['#E0E3D8','pale mist'],['#95B1A8','sage-mist'],['#4A7F78','muted teal'],['#1A2841','midnight navy']]},
+ {k:'akhila',ar:'أخيلة',en:'Akhila',mood:'dreamy, wondrous, mysterious, drifting',t:[['#E9E1EB','pale lilac-mist'],['#B6A4CC','soft lilac'],['#8366AE','lavender-violet'],['#2E2248','deep indigo-violet']]},
+ {k:'khafif',ar:'خفيف الظل',en:'Khafif',mood:'lively, ironic, playful',t:[['#D4E8F4','pale noon-sky'],['#85B7D4','soft sky blue'],['#2587B5','clear azure'],['#123B5C','deep azure-slate']]}
+];
+const ROLES=['light','shade','main','dark'], ROLES_AR=['فاتح','تظليل','أساسي','داكن'];
+const DAW='#E5A34B';
+const MASTER=`Repaint this illustration with the family palette and the amber accent given below, keeping the exact same image: same composition, subject, objects, camera, framing, shapes, cast shadows and any text, rendered as a smooth, polished digital painting with soft gradients, crisp clean object edges and a very fine even grain — never watercolor, paper texture or visible brushstrokes. Do not add, remove or move any object (only the small accent parts of rule 3 are allowed).
+
+THE BALANCE — natural materials + family palette + amber accent. The image must NEVER look tinted, filtered or monochrome.
+
+1. NATURAL MATERIALS KEEP THEIR REAL COLORS. Read every element for its material and paint it in its true natural color: wood stays warm natural wood (honey, walnut, oak); metal stays real metal (silver, chrome, brass, gunmetal) with clean reflections; glass and lenses stay dark and glossy; leather stays leather-brown or black; white paper stays clean white/cream; skin, stone and concrete keep natural tones. Do not recolor these into the family hue — at most their shadows and reflections pick up the surrounding family color.
+
+2. THE FAMILY PALETTE GOES ON EVERYTHING THAT CAN NATURALLY TAKE A COLOR: walls, floors and tabletops (when not wood), fabrics and textiles, painted or coated surfaces (a painted car body, a painted wall, a camera's leatherette panel), a suitcase's cloth lining, sky, water, haze, background and shadows. Use the four family tones across these elements so each one has its own clear color and the scene has real color separation.
+
+3. THE AMBER ACCENT #E5A34B BECOMES PART OF THE MAIN ELEMENTS — not only light. Give the main subject and the objects close to it one or two natural parts in amber/saffron #E5A34B, as if they were designed that way. Examples: a camera gets an amber woven fabric strap; a cloth or scarf gets amber stripes, a hem or a pattern woven into it; a suitcase gets amber straps, lining or a luggage tag; a chair gets an amber seat cushion; a book or sketchbook gets an amber ribbon bookmark or cover edge; a paper boat gets an amber fold or edge; a key gets an amber fabric key tag; a test sheet gets amber header bars. The accent must feel built into the object, believable and natural.
+
+4. AMBER LIGHT: the existing light in the image (sun shaft, window light, beam, light patch, horizon glow) is a warm amber #E5A34B light falling onto the elements, with an amber rim on the edges facing it.
+
+5. COLOR QUALITY: colors are vibrant enough to feel alive and clean — clear, saturated where it matters, luminous — but never forced, neon or oversaturated. Highlights stay clean, shadows transparent and readable, no muddy or grey washes.`;
+const MODE={light:'MODE: LIGHT (high-key): the family\'s light tone leads the walls, background and large surfaces; fabrics, floors and painted surfaces use the shade and main tones; the dark tone only for the deepest shadows. Bright, airy and fresh, with real, vibrant color — never washed out.',
+ dark:'MODE: DARK (low-key): the family\'s dark tone leads the walls, background and large surfaces; fabrics and painted surfaces use the main and shade tones; natural materials and the amber parts glow out of the darkness. Deep and moody but alive with color.'};
+const STYLE='STYLE — a digital editorial ILLUSTRATION, clearly painted and not photographed: the approved Zill look, like a contemporary magazine or book-cover illustration painted in Procreate. Smooth soft-airbrush gradients, simplified and slightly stylized forms, reduced surface detail and texture, clean crisp silhouettes, gently glowing painted light with luminous haze and a few floating dust specks, matte painted surfaces with a very fine even grain. Simple, quiet settings — a plain wall meeting a floor or tabletop, open sky, sand or water — with a lot of empty space. Light and shadow carry the story: one strong directional light (a window light pattern with crisp frame shadows, a sun shaft, or a bright light patch) and long, clean cast shadows. Calm, quiet and poetic.';
+const REFS='The attached reference images are approved Zill illustrations of this same color family: copy their painting style, rendering, grain, level of stylization, light quality and color treatment exactly, but do not copy their subjects or composition.';
+const STYLE_NEG='no photograph, no photographic realism, no camera or lens effects, no depth-of-field blur, no realistic material micro-detail, no watercolor, no paper or canvas texture, no visible brushstrokes, no paint bleeds or blooms, no ink or pencil outlines, no sketchy lines, no thick impasto, no flat vector, no cartoon, no anime, no 3D render look, no photorealism';
+const T2I_NEG='no tint, no monochrome, no color overlay or filter, no neon, no visible faces, no text, letters or logos, '+STYLE_NEG+'.';
+const NEG='NEGATIVE: no tint, no monochrome, no single-hue wash, no duotone, no color overlay, no sepia or Instagram filter, no recolored wood or metal, no global orange cast, no neon, no pink, no new large objects, no changed text, '+STYLE_NEG+'.';
+const CHECKS=['رسم ديجيتال ناعم: لا ألوان مائية ولا ملمس ورق ولا ضربات فرشاة','الخشب خشب والمعدن معدن، والورق أبيض','ألوان القسم على الجدران والأقمشة والسماء','«ضوء» جزء من عنصر رئيسي، وضوء ساقط عليه','لا فلتر ولا لون واحد غالب على الصورة','مساحة فاضية واضحة للكتابة','الضوء اتجاهه واضح والظلال طويلة ونضيفة'];
+const FIELDS=['object','pos','surface','materials','part','light','shadow','story','ratio'];
+const PH={object:'object',surface:'surface',materials:'materials',part:'amber part',light:'light'};
+
+const S={fam:'shams',mode:'light',method:'t2i',format:'spaces'};
+try{Object.assign(S,JSON.parse(localStorage.getItem('zill-ps')||'{}'))}catch(e){}
+const $=id=>document.getElementById(id);
+let THEME='light';try{THEME=localStorage.getItem('zill-ps-theme')||'light'}catch(e){}
+const SUN='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const MOON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
+function applyTheme(){document.documentElement.setAttribute("data-zt",THEME);document.body.style.background='var(--bg)';$('theme').innerHTML=THEME=='light'?MOON+'<span>داكن</span>':SUN+'<span>فاتح</span>';try{localStorage.setItem('zill-ps-theme',THEME)}catch(e){}}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+try{const v=JSON.parse(localStorage.getItem('zill-ps-fields')||'{}');FIELDS.forEach(f=>{if(v[f]!=null)$(f).value=v[f]})}catch(e){}
+
+function save(){try{localStorage.setItem('zill-ps',JSON.stringify(S));const v={};FIELDS.forEach(f=>v[f]=$(f).value);localStorage.setItem('zill-ps-fields',JSON.stringify(v))}catch(e){}}
+const fam=()=>FAM.find(f=>f.k==S.fam)||FAM[1];
+const val=f=>{const x=$(f).value.trim();return x?{t:x}:{t:'['+PH[f]+']',ph:true}};
+
+function palettePara(F,mode){
+  const lead=mode=='light'?F.t[0]:F.t[3];
+  return `Family palette — ${F.en} (${mode}; ${mode} ${lead[0]} ${lead[1]} leads): `+F.t.map((x,i)=>`${ROLES[i]} ${x[0]} ${x[1]}`).join(', ')+`. Use these four tones for the environment and every colorable surface — walls, floors, fabrics, painted surfaces, sky, water, haze and shadows — each element in its own tone. Natural materials (wood, metal, glass, leather, white paper) keep their real colors. Mood: ${F.mood}.`;
+}
+// a part is a list of segments: strings or {t,ph}
+function build(){
+  const F=fam(),m=S.mode;
+  if(S.method=='i2i'){
+    const master=[MASTER+'\n\n'+MODE[m]+'\n\n'+NEG], pal=[palettePara(F,m)];
+    if(S.format=='full') return [{n:'البرومبت كامل',s:'الصق النص مع الصورة الأصلية',seg:[MASTER+'\n\n'+palettePara(F,m)+'\n\n'+MODE[m]+'\n\n'+NEG]}];
+    return [{n:'١ · Master · '+(m=='light'?'فاتح':'داكن'),s:'ثابت لكل العائلات',seg:master},{n:'٢ · لوحة العائلة',s:F.ar,seg:pal}];
+  }
+  const story=$('story').value.trim();
+  const concept=['one single main subject, ',val('object'),', positioned '+$('pos').value+', resting on ',val('surface'),', its natural materials keep their real colors: ',val('materials'),', with amber #E5A34B built into it as ',val('part'),', lit by ',val('light'),' — where that light is warm it reads as amber #E5A34B with a gentle amber rim on the edges facing it, while moonlight, screens and overcast light stay cool and pale — casting a '+$('shadow').value+' shadow'+(story?', '+story:'')];
+  const T=F.t.map(x=>x[0]);
+  const roles=m=='light'
+    ?`the wall, sky and background in the light tone ${T[0]}, the floor and surfaces in the shade tone ${T[1]}, fabrics and painted parts in the main tone ${T[2]}, the deepest shadows in the dark tone ${T[3]}`
+    :`the wall, sky and background in the dark tone ${T[3]}, the floor and surfaces in the main tone ${T[2]}, fabrics and painted parts in the shade tone ${T[1]}, the light tone ${T[0]} only for the lit patches and highlights`;
+  const palShort='COLOR — the '+F.en+' family only: '+roles+'. No other hues except the natural materials and the amber accent; muted and sophisticated at the saturation level of the Zill series. Mood: '+F.mood;
+  const space='vast clean empty upper space for typography, '+(m=='light'?'high-key, the light tone leads, bright and airy':'low-key, the dark tone leads, deep and moody, the materials and amber glowing out of the darkness');
+  if(S.format=='full') return [{n:'البرومبت كامل',s:'نص واحد · ارفق صورتين من مراجع الأسلوب',seg:[STYLE+' '+REFS+'\n\nSCENE: '].concat(concept,['. LIGHT AND SHADOW LOGIC: the light fits the time of day and comes from a real source in the scene; every shadow falls on the side away from that light, with matching direction and length; a shadow of someone outside the frame means they stand between the light and the surface. Rendered as a painted illustration: every surface simplified and painted, nothing photographic.\n\n'+palShort+'.\n\nComposition: '+space+', '+$('ratio').value+' format.\n\nNEGATIVE: '+T2I_NEG])}];
+  return [{n:'١ · Style',s:'ثابت · ومعاه مراجع الأسلوب',seg:[STYLE+' '+REFS+'\n\nComposition: '+space+'.\n\nNEGATIVE: '+T2I_NEG]},{n:'٢ · Concept',s:'من خاناتك',seg:concept.concat(['. LIGHT AND SHADOW LOGIC: the light fits the time of day and comes from a real source in the scene; every shadow falls on the side away from that light, with matching direction and length; a shadow of someone outside the frame means they stand between the light and the surface. Rendered as a painted illustration: every surface simplified and painted, nothing photographic.'])},{n:'٣ · Palette',s:F.ar,seg:[palShort+'.']}];
+}
+const plain=seg=>seg.map(x=>typeof x=='string'?x:x.t).join('');
+const html=seg=>seg.map(x=>typeof x=='string'?esc(x):(x.ph?'<mark>'+esc(x.t)+'</mark>':esc(x.t))).join('');
+
+let PARTS=[];
+function render(){
+  const F=fam();
+  document.documentElement.style.setProperty('--acc',THEME=='dark'?F.t[1][0]:F.t[3][0]);
+  document.documentElement.style.setProperty('--accInk',THEME=='dark'?'#141414':'#FFFFFF');
+  $('fams').innerHTML=FAM.map(f=>`<button class="fam" data-k="${f.k}" aria-pressed="${f.k==S.fam}"><div class="sw">${f.t.map(x=>`<i style="background:${x[0]}"></i>`).join('')}</div><b>${f.ar}</b><small>${f.en}</small></button>`).join('');
+  [['mode',S.mode],['method',S.method],['format',S.format]].forEach(([id,v])=>$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==v)));
+  $('concept').hidden=S.method!='t2i'; $('refs').hidden=S.method!='t2i'; $('howto').hidden=S.method!='i2i';
+  $('title').textContent=F.ar+' · '+(S.mode=='light'?'فاتح':'داكن')+' · '+(S.method=='t2i'?'من الصفر':'صورة لصورة');
+  $('fnote').textContent=S.format=='spaces'
+    ?(S.method=='t2i'?'كل جزء في Prompt node لوحده متوصّل بالـ generator. المقاس من إعدادات الـ generator.':'كل جزء في Prompt node لوحده، والصورة الأصلية في الـ Reference.')
+    :(S.method=='t2i'?'الخانات الصفراء لسه ما اتملتش. ألوان العائلة و«ضوء» مكتوبين لوحدهم.':'نص واحد يتلصق مع الصورة الأصلية.');
+  $('refstep').textContent='مراجع الأسلوب · '+F.ar+' · '+(S.mode=='light'?'فاتح':'داكن');
+  $('refgrid').innerHTML=[1,2,3,4].map(n=>{const src=`refs/fam/${F.k}-${S.mode}-${n}.jpg`;return `<div><button class="refimg" data-src="${src}" aria-label="نسخ المرجع ${n}"><img src="${src}" alt="مرجع ${n} · ${F.ar}"></button><span>مرجع ${n} · <a href="${src}" target="_blank">فتح</a></span></div>`}).join('');
+  PARTS=build();
+  $('parts').innerHTML=PARTS.map((p,i)=>`<div class="part"><div class="part-h"><b>${esc(p.n)} <small>${esc(p.s)}</small></b><button class="copy${PARTS.length>1?' ghost':''}" data-i="${i}">نسخ</button></div><pre class="txt mono">${html(p.seg)}</pre></div>`).join('')
+    +(PARTS.length>1?`<div class="part" style="display:flex;justify-content:flex-start"><button class="copy" data-i="all">نسخ الكل</button></div>`:'');
+  $('pal').innerHTML=F.t.map((x,i)=>`<button class="chip" data-hex="${x[0]}"><i style="background:${x[0]};border:1px solid var(--line)"></i><b>${ROLES_AR[i]}</b><span class="mono">${x[0]}</span></button>`).join('')
+    +`<button class="chip" data-hex="${DAW}"><i style="background:${DAW}"></i><b>ضوء · مشترك</b><span class="mono">${DAW}</span></button>`;
+  save();
+}
+let tt;function toast(m){$('toast').textContent=m;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),1600)}
+async function copy(text,msg){
+  try{await navigator.clipboard.writeText(text);toast(msg)}
+  catch(e){const a=document.createElement('textarea');a.value=text;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e2){}a.remove();toast(ok?msg:'النسخ اترفض، علّم النص وانسخه بإيدك')}
+}
+$('theme').addEventListener('click',()=>{THEME=THEME=='light'?'dark':'light';applyTheme();render()});
+$('fams').addEventListener('click',e=>{const b=e.target.closest('.fam');if(b){S.fam=b.dataset.k;render()}});
+['mode','method','format'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b){S[id]=b.dataset.v;render()}}));
+FIELDS.forEach(f=>$(f).addEventListener('input',render));
+$('clear').addEventListener('click',()=>{['object','surface','materials','part','light','story'].forEach(f=>$(f).value='');render()});
+$('parts').addEventListener('click',e=>{const b=e.target.closest('.copy');if(!b)return;const i=b.dataset.i;
+  if(i=='all')copy(PARTS.map(p=>plain(p.seg)).join('\n\n'),'اتنسخ البرومبت كله');else copy(plain(PARTS[+i].seg),'اتنسخ: '+PARTS[+i].n);
+  if(PARTS.some(p=>p.seg.some(x=>x&&x.ph)))setTimeout(()=>toast('لسه فيه خانات صفرا ما اتملتش'),1700)});
+$('pal').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)copy(b.dataset.hex,'اتنسخ '+b.dataset.hex)});
+
+function pngBlob(src){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);c.toBlob(b=>b?res(b):rej(new Error('blob')),'image/png')};im.onerror=rej;im.src=src})}
+$('refgrid').addEventListener('click',e=>{const b=e.target.closest('.refimg');if(!b)return;
+  try{if(!window.ClipboardItem||!navigator.clipboard||!navigator.clipboard.write)throw new Error('no');
+    navigator.clipboard.write([new ClipboardItem({'image/png':pngBlob(b.dataset.src)})]).then(()=>toast('اتنسخت الصورة'),()=>toast('النسخ اترفض، افتح الصورة وانسخها بإيدك'));
+  }catch(err){toast('المتصفح ده مش بيسمح بنسخ الصور، افتحها وانسخها بإيدك')}});
+
+const PRESETS=[{"text": "سبب بريء للمغادرة", "fam": "damir", "name": "١ · غلاف الكاروسيل", "mode": "light", "ratio": "horizontal 4:3", "f": {"object": "an old packed suitcase standing by the front door", "pos": "off-center to the left", "surface": "the tiled entrance floor of a modest family home", "materials": "the suitcase keeps its worn brown leather and brass clasps, the door stays natural wood", "part": "an amber luggage tag and strap", "light": "soft early-morning window light from the right", "shadow": "long soft", "story": "the shadows of a family standing in the doorway fall across the floor"}}, {"text": "سبب بريء للمغادرة", "fam": "damir", "name": "٢ · سلايد قصير", "mode": "light", "ratio": "horizontal 16:9", "f": {"object": "a single travel bag waiting at an empty roadside bus stop", "pos": "in the lower third", "surface": "the dusty edge of a quiet road leaving a small town", "materials": "the bag keeps its canvas and leather, the bus stop bench stays weathered metal", "part": "an amber shoulder strap", "light": "a low morning sun from the left", "shadow": "long sharp", "story": "the long shadow of a young man waiting for the bus stretches along the road"}}, {"text": "سبب بريء للمغادرة", "fam": "damir", "name": "٣ · بوستر «الجامعة بعيدة.»", "mode": "dark", "ratio": "horizontal 4:3", "f": {"object": "a blank roadside distance sign", "pos": "off-center to the right", "surface": "the edge of a long straight desert highway", "materials": "the sign stays plain painted metal on a steel post", "part": "a reflective amber stripe on the sign post", "light": "the last glow of dusk on the horizon", "shadow": "long soft", "story": "the long shadow of the sign stretches down the road toward a far city glow"}}, {"text": "سبب بريء للمغادرة", "fam": "damir", "name": "٤ · ستوري ترويج", "mode": "dark", "ratio": "horizontal 3:2", "f": {"object": "a single apartment key on a plain ring", "pos": "in the center", "surface": "a bare kitchen counter in a small student apartment", "materials": "the key stays silver metal, the counter stays plain laminate", "part": "an amber fabric key tag", "light": "the light spilling from a half-open, almost empty fridge", "shadow": "long soft", "story": "the shadow of a young man standing alone in the doorway"}}, {"text": "سبب بريء للمغادرة", "fam": "damir", "name": "٥ · ستوري اقتباس", "mode": "light", "ratio": "horizontal 2:1", "f": {"object": "two pairs of shoes at a doorstep, facing opposite directions", "pos": "in the lower third", "surface": "the stone threshold of a family home", "materials": "one pair stays worn leather, the other stays canvas sneakers", "part": "amber laces on the sneakers", "light": "late-afternoon sun through the open door", "shadow": "long sharp", "story": "the shadows of two brothers, one walking in and one walking out"}}, {"text": "سبب بريء للمغادرة", "fam": "damir", "name": "٦ · غلاف ريل", "mode": "dark", "ratio": "vertical 9:16", "f": {"object": "a small potted lemon tree on a windowsill", "pos": "in the lower third", "surface": "the windowsill of a modest family home seen from the street", "materials": "the window frame stays painted wood, the leaves stay natural green", "part": "an amber clay pot", "light": "the warm last light of dusk", "shadow": "long soft", "story": "the shadow of a departing young man with a bag on his shoulder passes across the wall below the window"}}, {"text": "هُوية", "fam": "shams", "name": "١ · غلاف الكاروسيل ·", "mode": "light", "ratio": "horizontal 4:3", "f": {"object": "an old national identity card", "pos": "in the center", "surface": "the sun-warmed dashboard of an old 4x4 car on a mountain road", "materials": "the card stays clean laminated plastic, the dashboard keeps its worn dark leather", "part": "a thin woven amber lanyard clipped to the card", "light": "harsh winter-morning sun through the windshield from the left", "shadow": "long sharp", "story": "the shadow of a checkpoint barrier pole falls across the dashboard"}}, {"text": "هُوية", "fam": "shams", "name": "٢ · سلايد قصير · الانتماء سبب كافٍ للإدانة", "mode": "light", "ratio": "horizontal 16:9", "f": {"object": "a single empty chair facing a clerk's counter", "pos": "off-center to the right", "surface": "the plain floor of a government office hall", "materials": "the chair stays painted metal, the counter stays worn wood", "part": "an amber numbered queue ticket resting on the chair", "light": "a bright window light from the left", "shadow": "long sharp", "story": "the shadows of a long queue of waiting people stretch across the wall"}}, {"text": "هُوية", "fam": "shams", "name": "٣ · بوستر", "mode": "dark", "ratio": "horizontal 4:3", "f": {"object": "an identity card lying face down", "pos": "in the lower third", "surface": "a bare government office desk", "materials": "the desk stays dark varnished wood, the card stays white plastic", "part": "the amber wooden handle of a rubber stamp beside it", "light": "a single desk lamp from above", "shadow": "long sharp", "story": "the shadow of an official's raised hand falls over the card"}}, {"text": "هُوية", "fam": "shams", "name": "٤ · ستوري ترويج · القرع على السطوح في مَعْبر", "mode": "light", "ratio": "horizontal 3:2", "f": {"object": "a row of ripe pumpkins", "pos": "in the lower third", "surface": "the flat rooftop of a stone house", "materials": "the stone parapet keeps its natural grey-beige stone", "part": "the pumpkins themselves in warm amber", "light": "a cold January morning sun breaking through mist", "shadow": "long soft", "story": "thin morning mist drifts across the neighbouring rooftops"}}, {"text": "هُوية", "fam": "shams", "name": "٥ · ستوري اقتباس", "mode": "light", "ratio": "horizontal 2:1", "f": {"object": "a single desert rose in bloom", "pos": "off-center to the right", "surface": "the dark rocky rim of an old volcanic crater above the sea", "materials": "the rock stays natural dark basalt", "part": "amber petals at the heart of the flower", "light": "a bright morning sun rising from the sea", "shadow": "long soft", "story": ""}}, {"text": "هُوية", "fam": "shams", "name": "٦ · غلاف ريل", "mode": "dark", "ratio": "vertical 9:16", "f": {"object": "an old car's side mirror", "pos": "in the lower third", "surface": "the door of a car stopped on a dark mountain road", "materials": "the mirror stays chrome and glass, the car door stays faded paint", "part": "an amber prayer-bead string hanging beside the mirror", "light": "a hard flashlight beam from the side", "shadow": "long sharp", "story": "the shadows of two standing figures fall across the car door"}}, {"text": "تعليقات على الطريق خلال المشي", "fam": "tayaran", "name": "١ · غلاف الكاروسيل ·", "mode": "dark", "ratio": "horizontal 4:3", "f": {"object": "an old pair of headphones", "pos": "in the lower third", "surface": "a stone bench on an empty street at night", "materials": "the headphones keep their worn black leather and silver metal, the bench stays grey stone", "part": "a coiled amber cable", "light": "a single streetlamp from the upper right", "shadow": "long soft", "story": "the long shadow of a man walking past stretches across the pavement"}}, {"text": "تعليقات على الطريق خلال المشي", "fam": "tayaran", "name": "٢ · سلايد قصير · أمشي حتى أهدأ", "mode": "dark", "ratio": "horizontal 16:9", "f": {"object": "a quiet street corner with a single lamppost", "pos": "off-center to the left", "surface": "an empty crossroads of stone streets", "materials": "the lamppost stays dark cast iron, the street stays grey stone", "part": "an amber glass lantern on the lamppost", "light": "the lamp itself as the only light", "shadow": "long soft", "story": "the shadow of a man turning the corner"}}, {"text": "تعليقات على الطريق خلال المشي", "fam": "tayaran", "name": "٣ · بوستر", "mode": "dark", "ratio": "horizontal 4:3", "f": {"object": "a pair of worn walking shoes", "pos": "in the lower third", "surface": "an empty stone pavement at night", "materials": "the shoes stay worn grey canvas and brown leather, the pavement stays plain grey stone", "part": "amber shoelaces", "light": "a single streetlamp from the upper right", "shadow": "long soft", "story": "the long shadow of a walking man stretches ahead along the pavement"}}, {"text": "تعليقات على الطريق خلال المشي", "fam": "tayaran", "name": "٤ · ستوري ترويج ·", "mode": "light", "ratio": "horizontal 3:2", "f": {"object": "a vintage portable cassette player", "pos": "in the center", "surface": "a low stone wall along a quiet tree-lined street", "materials": "the player keeps its silver metal and black plastic", "part": "a blank amber cassette label", "light": "an early-morning sun from the left", "shadow": "long soft", "story": "the shadows of an old man and a boy walking side by side"}}, {"text": "تعليقات على الطريق خلال المشي", "fam": "tayaran", "name": "٥ · ستوري اقتباس", "mode": "dark", "ratio": "horizontal 2:1", "f": {"object": "a long straight empty sidewalk lined with streetlamps", "pos": "in the lower third", "surface": "a quiet city street at night", "materials": "the lampposts stay dark cast iron, the sidewalk stays grey stone", "part": "the nearest lamp with an amber glass lantern", "light": "the row of streetlamps receding into the distance", "shadow": "long soft", "story": "the long shadow of a man walking away"}}, {"text": "تعليقات على الطريق خلال المشي", "fam": "tayaran", "name": "٦ · غلاف ريل", "mode": "dark", "ratio": "vertical 9:16", "f": {"object": "a pair of shoes caught mid-step", "pos": "in the lower third", "surface": "wet cobblestones of an old street at night", "materials": "the shoes stay worn brown leather, the cobblestones stay dark grey", "part": "amber shoelaces", "light": "a streetlamp reflected in the wet stones", "shadow": "long soft", "story": "the shadow of the walker stretches up the wall"}}, {"text": "مودل؟!", "fam": "khafif", "name": "١ · غلاف الكاروسيل", "mode": "light", "ratio": "horizontal 4:3", "f": {"object": "an empty photographer's posing stool", "pos": "in the lower third", "surface": "a seamless paper backdrop in a small photo studio", "materials": "the stool keeps its brushed metal legs and wooden seat", "part": "a soft amber cushion on the seat", "light": "a bright studio spotlight from the left", "shadow": "long soft", "story": "the cast shadow of a young man with long thin rasta braids striking a proud model pose falls across the backdrop"}}, {"text": "مودل؟!", "fam": "khafif", "name": "٢ · سلايد قصير", "mode": "light", "ratio": "horizontal 16:9", "f": {"object": "a row of four empty wooden waiting chairs", "pos": "in the lower third", "surface": "the plain plaster wall and tiled floor of a casting office corridor", "materials": "the chairs stay natural wood, the floor tiles stay off-white", "part": "an amber clipboard resting on one of the chairs", "light": "a bright midday window light from the right", "shadow": "long sharp", "story": "the shadows of two young men waiting side by side fall on the wall, one with long thin braids"}}, {"text": "تائهٌ بالفطرة؟", "fam": "khafif", "name": "٥ · ستوري اقتباس", "mode": "dark", "ratio": "horizontal 2:1", "f": {"object": "an old wrought-iron house gate left half open onto a quiet street", "pos": "off-center to the right", "surface": "a cracked street pavement", "materials": "the gate stays dark painted iron, the pavement stays grey concrete", "part": "a small coin glinting amber on the pavement just outside the gate", "light": "a warm evening streetlight from above", "shadow": "long soft", "story": "the small shadow of a child walking away down the street"}}, {"text": "تائهٌ بالفطرة؟", "fam": "khafif", "name": "٤ · ستوري ترويج", "mode": "light", "ratio": "horizontal 3:2", "f": {"object": "a small corner grocery kiosk with blank hanging signboards", "pos": "in the center", "surface": "a quiet sunlit street corner", "materials": "the kiosk keeps its painted wood and metal shutters, the signboards stay plain and blank", "part": "an amber striped awning", "light": "bright midday sunlight from the left", "shadow": "long sharp", "story": "the small shadow of a boy looking up at the signboards falls across the pavement"}}, {"text": "تائهٌ بالفطرة؟", "fam": "khafif", "name": "٦ · غلاف ريل", "mode": "dark", "ratio": "vertical 9:16", "f": {"object": "a vintage television set glowing softly", "pos": "in the lower third", "surface": "a wooden cabinet in a quiet living room", "materials": "the television keeps its wooden case and glass screen, the cabinet stays warm walnut", "part": "an amber crocheted doily under the television", "light": "the soft glow of the television screen itself", "shadow": "long soft", "story": "the small shadow of a boy sitting cross-legged in front of the screen falls on the wall behind"}}];
+{const sel=$('preset'),groups={};PRESETS.forEach((p,i)=>{(groups[p.text]=groups[p.text]||[]).push(i)});
+ Object.keys(groups).forEach(t=>{const g=document.createElement('optgroup');const F=FAM.find(f=>f.k==PRESETS[groups[t][0]].fam);g.label=t+' · '+F.ar;
+  groups[t].forEach(i=>{const o=document.createElement('option');o.value=i;o.textContent=PRESETS[i].name+' · '+(PRESETS[i].mode=='light'?'فاتح':'داكن');g.appendChild(o)});sel.appendChild(g)});
+ sel.addEventListener('change',()=>{const p=PRESETS[+sel.value];if(!p)return;S.fam=p.fam;S.mode=p.mode;S.method='t2i';
+  Object.keys(p.f).forEach(k=>{$(k).value=p.f[k]});$('ratio').value=p.ratio;render();toast('اتملت الخانات: '+p.text)});}
+applyTheme();
+render();
+}
+</script>
+</body>
+</html>
